@@ -29,7 +29,7 @@ import {
 } from './types/rph';
 import { generateEditableVectorPdf } from './utils/exportEditablePdf';
 import { auditRph, autoFixMinutes } from './utils/rphAudit';
-import { postSseJson } from './utils/sseClient';
+import { generateRph } from './utils/groqClient';
 
 const STORAGE_LIST_KEY = 'rph_studio_saved_v1';
 const STORAGE_ACTIVE_KEY = 'rph_studio_active_id_v1';
@@ -140,8 +140,9 @@ export default function App() {
     setGenerationError(null);
     const matchedPrompt = RPH_DESIGN_PROMPTS.find((p) => p.id === input.gayaPromptId);
     try {
-      const data = await postSseJson<{ rph: RphDocument }>(
-        '/api/rph/generate',
+      // GitHub Pages: Groq dipanggil terus dari pelayar (src/utils/groqClient.ts),
+      // tiada lagi /api/rph/generate atau pelayan Node.
+      const newDoc: RphDocument = await generateRph(
         {
           ...input,
           gayaRekaan: matchedPrompt?.layoutStyle || 'poster-ceria',
@@ -149,7 +150,6 @@ export default function App() {
         },
         (msg) => setGenerationStatus(msg)
       );
-      const newDoc: RphDocument = data.rph;
       setSavedRphs((prev) => [newDoc, ...prev]);
       setActiveRphId(newDoc.id);
       setExportToast('RPH infografik baharu berjaya dijana dan disimpan.');

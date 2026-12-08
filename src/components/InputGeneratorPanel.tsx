@@ -32,7 +32,7 @@ import {
   SubjectThemeId,
 } from '../types/rph';
 import { BUILTIN_ILLUSTRATION_LABELS } from './SubjectIllustrations';
-import { postSseJson } from '../utils/sseClient';
+import { generateIllustration } from '../utils/groqClient';
 
 export type StudioTab = 'jana' | 'sunting' | 'audit';
 
@@ -236,7 +236,8 @@ export const InputGeneratorPanel: React.FC<InputGeneratorPanelProps> = ({
     setIllustLoadingSlot(slotKey);
     setIllustError(null);
     try {
-      const data = await postSseJson<{ svg: string }>('/api/rph/illustration', {
+      // GitHub Pages: ilustrasi SVG dijana terus dari pelayar melalui Groq.
+      const svg = await generateIllustration({
         subjek: rph.mataPelajaran,
         tajuk: rph.tajuk,
         aktiviti: aktivitiText,
@@ -249,7 +250,7 @@ export const InputGeneratorPanel: React.FC<InputGeneratorPanelProps> = ({
             ilustrasiHero: {
               ...prev.ilustrasiHero,
               mode: 'ai-svg',
-              customSvg: data.svg,
+              customSvg: svg,
             },
           };
         }
@@ -262,7 +263,7 @@ export const InputGeneratorPanel: React.FC<InputGeneratorPanelProps> = ({
                   ilustrasi: {
                     ...s.ilustrasi,
                     mode: 'ai-svg',
-                    customSvg: data.svg,
+                    customSvg: svg,
                   },
                 }
               : s

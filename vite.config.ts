@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Base relatif: hasil build (dist/) boleh dihos di mana-mana subpath
+    // GitHub Pages (cth. /super-rph/) tanpa ubah kod.
+    base: './',
     plugins: [
       react(),
       tailwindcss(),

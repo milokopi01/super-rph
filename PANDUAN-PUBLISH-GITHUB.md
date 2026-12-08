@@ -1,17 +1,18 @@
 # Panduan Publish RPH Studio ke GitHub — Langkah demi Langkah
 
-> Baca dahulu: GitHub hanya simpan kod. App ini perlukan pelayan Node
-> (`server.ts`) untuk panggil Groq, jadi **GitHub Pages tidak boleh**
-> jalankan app ini. Untuk app live, deploy di Render / Railway / Vercel
-> selepas repo siap (lihat Langkah 7).
+> KEMAS KINI v2.0: app ini kini BOLEH jalan di GitHub Pages — Groq
+> dipanggil terus dari pelayar, dan hasil binaan `dist/` yang di-publish.
+> Panduan publish ke Pages yang betul ada dalam
+> **PANDUAN-PUBLISH-PAGES.md**. Fail ini hanya untuk publish kod sumber
+> ke repo GitHub (bukan Pages).
 
 ## Langkah 0 — Semak keselamatan (WAJIB sebelum push)
 
-1. Buka `server.ts`, pastikan **baris 5** masih kosong:
-   `const GROQ_API_KEY = "";`
-   (Kalau Naim sudah tanam banyak kunci di baris 5, padam SEMUA kunci itu dulu sebelum push.)
-2. Kalau sudah isi kunci di baris 5, padam kunci itu dulu — atau isi kunci
-   dalam `.env.local` saja (fail itu memang tidak akan naik ke GitHub).
+1. Buka `src/groqKeys.ts`, pastikan array `GROQ_API_KEYS` masih kosong
+   (semua entri `""`).
+   (Kalau Naim sudah tanam kunci di situ, padam SEMUA kunci itu dulu sebelum push ke repo public.)
+   Nota v2.0: kunci tidak lagi di `server.ts` — satu fail `src/groqKeys.ts` sahaja.
+2. Kalau sudah isi kunci di `src/groqKeys.ts`, padam dulu.
 3. Pastikan tiada fail `.env.local` yang mengandungi kunci sebenar akan
    di-push (semak dengan `git status` di Langkah 4).
 
@@ -96,21 +97,19 @@ Kalau berjaya, Terminal akan tulis lebih kurang:
 ## Langkah 6 — Semak di GitHub
 
 1. Buka https://github.com/milokopi01/rph-studio
-2. Klik fail `server.ts` — pastikan baris 5 masih `""` (kosong).
+2. Klik fail `src/groqKeys.ts` — pastikan semua entri masih `""` (kosong).
 3. Guna kotak Search di atas repo, cari `gsk_` — patut tiada keputusan.
 4. Semak tab **Code** — fail yang ada patut sama seperti dalam folder Naim.
 
-## Langkah 7 — (Pilihan) Deploy supaya app boleh dibuka live
+## Langkah 7 — Deploy supaya app boleh dibuka live
 
-GitHub Pages **tidak boleh** jalankan app ini. Guna Render (percuma):
+Sejak v2.0, GitHub Pages BOLEH jalankan app ini — ikut
+**PANDUAN-PUBLISH-PAGES.md** (bina `dist/`, publish ke branch `gh-pages`).
 
-1. Buka https://render.com > New > Web Service > sambung repo `rph-studio`.
-2. Build Command: `npm install --legacy-peer-deps && npm run build`
-3. Start Command: `npm start`
-4. Environment Variables: tambah `GROQ_API_KEY` = kunci Groq Naim
-   (isi di Render, JANGAN dalam kod).
-5. Deploy — Render akan beri satu URL live, contohnya
-   `https://rph-studio.onrender.com`.
+Alternatif lama (masih boleh): Render — New > Web Service > sambung repo,
+Build Command `npm install --legacy-peer-deps && npm run build`,
+Start Command `npm start`, Environment Variable `GROQ_API_KEY` diisi di
+Render (bukan dalam kod).
 
 ## Kemas kini selepas ini (setiap kali ada perubahan)
 
@@ -123,5 +122,5 @@ git commit -m "Terangkan perubahan di sini"
 git push
 ```
 
-Sebelum setiap `push`, ulang Langkah 0 — pastikan baris 5 `server.ts`
+Sebelum setiap `push`, ulang Langkah 0 — pastikan `src/groqKeys.ts`
 masih kosong.

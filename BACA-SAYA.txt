@@ -1,0 +1,34 @@
+RPH STUDIO v2.0 — GITHUB PAGES (SATU ZIP SAHAJA)
+=================================================
+
+CARA GUNA (3 langkah sahaja):
+
+1. ISI KUNCI
+   Buka fail:  src/groqKeys.ts
+   Tampal semua kunci Groq dalam GROQ_API_KEYS —
+   satu kunci satu baris, atau semua dalam satu baris
+   pisah koma. Kunci percuma di https://console.groq.com/keys
+
+2. BINA (klik dua kali sahaja)
+   Klik dua kali:  BINA.bat
+   (atau taip dalam Terminal: npm run build)
+   Folder dist/ akan terhasil / dikemas kini.
+
+3. PUBLISH
+   Publish ISI folder dist/ (index.html + folder assets/)
+   ke branch gh-pages repo super-rph.
+   Kemudian di GitHub: Settings > Pages > Branch: gh-pages
+   Buka https://milokopi01.github.io/super-rph/
+
+APA DALAM ZIP NI:
+- src/, server.ts, package.json ... = kod sumber app
+- dist/ = hasil binaan TANPA kunci (contoh sahaja — JANGAN
+  publish dist ni sebelum isi kunci dan bina semula,
+  kalau tidak butang Jana akan jawab "kunci belum diisi")
+- BINA.bat = bina sekali klik (Windows)
+- PANDUAN-PUBLISH-PAGES.md = langkah penuh publish
+- PANDUAN-PUBLISH-GITHUB.md = langkah publish kod sumber
+
+NOTA: Naim kata kunci Groq dia banyak dan percuma, tak kisah
+kalau terdedah dalam kod Pages. Tetap guna kunci khas untuk
+app ini sahaja supaya senang revoke kalau disalah guna.

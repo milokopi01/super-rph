@@ -2,17 +2,11 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-const GROQ_API_KEY = ""; // <-- BARIS 5: TANAM SEMUA KUNCI DI SINI, pisah dengan koma — cth: "gsk_aaa,gsk_bbb,gsk_ccc" (tiada had bilangan)
-const GROQ_MODEL = "openai/gpt-oss-120b"; // <-- BARIS 6: MODEL DI SINI (sama seperti OPR)
-const GROQ_API_KEY_2 = ""; // pilihan — kunci ke-2 (satu kunci satu baris, kalau tak mahu guna koma di baris 5)
-const GROQ_API_KEY_3 = ""; // pilihan — kunci ke-3
-const GROQ_API_KEY_4 = ""; // pilihan — kunci ke-4
-const GROQ_API_KEY_5 = ""; // pilihan — kunci ke-5
-const GROQ_API_KEY_6 = ""; // pilihan — kunci ke-6
-const GROQ_API_KEY_7 = ""; // pilihan — kunci ke-7
-const GROQ_API_KEY_8 = ""; // pilihan — kunci ke-8
-const GROQ_API_KEY_9 = ""; // pilihan — kunci ke-9
-const GROQ_API_KEY_10 = ""; // pilihan — kunci ke-10
+// Kunci + model dibaca dari src/groqKeys.ts (SATU fail sahaja, dikongsi
+// dengan versi GitHub Pages). Isi kunci di sana — BUKAN di sini lagi.
+// Fail server.ts ini hanya untuk jalankan app di komputer sendiri
+// (npm run dev / npm start); GitHub Pages tidak guna fail ini.
+import { GROQ_API_KEYS, GROQ_MODEL, GROQ_MODEL_FALLBACK } from './src/groqKeys.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,16 +17,16 @@ const PORT = 3000;
 app.use(express.json({ limit: '4mb' }));
 
 // ---- Groq ----
-// Kunci dibaca dahulu dari BARIS 5-15 di atas (GROQ_API_KEY .. GROQ_API_KEY_10),
+// Kunci dibaca dahulu dari src/groqKeys.ts (GROQ_API_KEYS),
 // kemudian dari .env.local (GROQ_API_KEY / GROQ_API_KEYS) jika baris atas kosong.
-// Baris 5 boleh isi BANYAK kunci sekaligus, pisah dengan koma — tiada had.
-// Model dibaca dari BARIS 6 di atas, kemudian GROQ_MODEL dalam .env.local.
+// GROQ_API_KEYS boleh isi BANYAK kunci sekaligus, pisah dengan koma — tiada had.
+// Model dibaca dari src/groqKeys.ts (GROQ_MODEL), kemudian GROQ_MODEL dalam .env.local.
 // Kunci bermasalah (401/403/429/5xx) ditukar senyap ke kunci seterusnya,
 // sama seperti OPR Digital Pro. JANGAN kongsi fail ini secara awam selepas
 // kunci diisi — kunci dalam kod hanya selamat selagi fail kekal peribadi.
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL_DEFAULT = (GROQ_MODEL || process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
-const GROQ_MODEL_FALLBACK = (process.env.GROQ_MODEL_FALLBACK || 'llama-3.3-70b-versatile').trim();
+const GROQ_MODEL_FALLBACK_SERVER = (process.env.GROQ_MODEL_FALLBACK || GROQ_MODEL_FALLBACK).trim();
 
 function getGroqKeys(): string[] {
   const keys: string[] = [];
@@ -42,16 +36,7 @@ function getGroqKeys(): string[] {
       if (k && !keys.includes(k)) keys.push(k);
     }
   };
-  push(GROQ_API_KEY);
-  push(GROQ_API_KEY_2);
-  push(GROQ_API_KEY_3);
-  push(GROQ_API_KEY_4);
-  push(GROQ_API_KEY_5);
-  push(GROQ_API_KEY_6);
-  push(GROQ_API_KEY_7);
-  push(GROQ_API_KEY_8);
-  push(GROQ_API_KEY_9);
-  push(GROQ_API_KEY_10);
+  for (const k of GROQ_API_KEYS) push(k);
   push(process.env.GROQ_API_KEYS);
   push(process.env.GROQ_API_KEY);
   for (let i = 2; i <= 10; i += 1) push(process.env[`GROQ_API_KEY_${i}`]);
@@ -61,7 +46,7 @@ function getGroqKeys(): string[] {
 function requireGroqKeys(): string[] {
   const keys = getGroqKeys();
   if (keys.length === 0) {
-    throw new Error('Kunci Groq belum diisi. Isi GROQ_API_KEY pada BARIS 5 server.ts (dapatkan di https://console.groq.com/keys).');
+    throw new Error('Kunci Groq belum diisi. Isi kunci dalam src/groqKeys.ts (dapatkan di https://console.groq.com/keys).');
   }
   return keys;
 }
@@ -121,7 +106,7 @@ function formatGroqError(err: any, fallbackMessage: string): { status: number; m
     return {
       status: code || 403,
       message:
-        'Kunci API Groq tidak sah atau tiada kebenaran. Sila semak kunci pada BARIS 5 server.ts (dapatkan kunci baharu di https://console.groq.com/keys).',
+        'Kunci API Groq tidak sah atau tiada kebenaran. Sila semak kunci dalam src/groqKeys.ts (dapatkan kunci baharu di https://console.groq.com/keys).',
     };
   }
   return {
@@ -228,7 +213,7 @@ async function groqChat(
   const attempts: { model: string; delayMs: number; notice?: string }[] = [
     { model: GROQ_MODEL_DEFAULT, delayMs: 0 },
     {
-      model: GROQ_MODEL_FALLBACK,
+      model: GROQ_MODEL_FALLBACK_SERVER,
       delayMs: 1200,
       notice: 'Beban pelayan tinggi — beralih ke model pantas alternatif...',
     },
@@ -238,12 +223,12 @@ async function groqChat(
       notice: 'Pelayan AI masih sibuk — mencuba semula secara automatik (percubaan 3/5)...',
     },
     {
-      model: GROQ_MODEL_FALLBACK,
+      model: GROQ_MODEL_FALLBACK_SERVER,
       delayMs: 3200,
       notice: 'Mencuba semula melalui model pantas alternatif (percubaan 4/5)...',
     },
     {
-      model: GROQ_MODEL_FALLBACK,
+      model: GROQ_MODEL_FALLBACK_SERVER,
       delayMs: 4200,
       notice: 'Percubaan terakhir sedang dijalankan — tunggu sebentar...',
     },
@@ -762,7 +747,7 @@ app.get('/api/ai/status', (_req, res) => {
   res.json({
     provider: 'groq',
     model: GROQ_MODEL_DEFAULT,
-    fallbackModel: GROQ_MODEL_FALLBACK,
+    fallbackModel: GROQ_MODEL_FALLBACK_SERVER,
     keysConfigured: keys.length,
     ok: keys.length > 0,
   });
